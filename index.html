@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6f1830">
+<title>Salgados XP</title>
+<style>
+:root{--wine:#741b36;--wine2:#9d2948;--yellow:#ffd33d;--cream:#fff8e8;--ink:#35232a}
+*{box-sizing:border-box}body{margin:0;background:#eee5d8;color:var(--ink);font:15px Arial,sans-serif}
+header{background:linear-gradient(90deg,var(--wine),var(--wine2));color:white;padding:17px 16px;border-bottom:5px solid var(--yellow)}
+header h1{margin:0;font-size:25px}header p{margin:5px 0 0;font-size:13px}
+main{max-width:900px;margin:auto;padding:14px}
+.panel{background:white;border:2px solid var(--wine);border-radius:9px;margin:0 0 14px;overflow:hidden;box-shadow:0 2px 5px #0001}
+.bar{background:var(--wine);color:white;padding:10px 12px;font-weight:bold}
+.content{padding:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+label{display:block;font-weight:bold;margin:8px 0 4px}input,select,textarea{width:100%;padding:11px;border:1px solid #b99aa4;border-radius:6px;font-size:16px;background:#fff}
+button{border:0;border-radius:7px;padding:11px 14px;background:var(--wine);color:white;font-weight:bold;font-size:15px;cursor:pointer}
+button.alt{background:var(--yellow);color:#40222b}button.danger{background:#8b2424}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.product{border:1px solid #e2cbd2;border-radius:7px;padding:9px;background:var(--cream)}
+.product strong{display:block;margin-bottom:7px}.product input{padding:8px}
+.muted{color:#725f66;font-size:13px}.total{font-size:22px;font-weight:bold;color:var(--wine)}
+.item{border-bottom:1px solid #eadde1;padding:10px 0}.item:last-child{border:0}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}nav button{flex:1;min-width:100px}
+.hidden{display:none}.receipt{white-space:pre-wrap;background:#fffdf7;padding:12px;border:1px dashed #8d6874}
+footer{text-align:center;color:#745e66;font-size:12px;padding:12px}
+</style>
+</head>
+<body>
+<header><h1>🥟 SALGADOS XP</h1><p>Fábrica de Mini Salgados e Churros Marcelo Salgados</p></header>
+<main>
+<section id="login" class="panel"><div class="bar">Acesso ao sistema</div><div class="content">
+<p>Bem-vindo ao Salgados XP.</p><label>Senha de acesso</label><input id="pin" type="password" placeholder="Digite a senha inicial 1234">
+<div class="actions"><button onclick="login()">Entrar</button></div><p class="muted">Senha inicial: 1234. Altere-a em Configurações após entrar.</p>
+</div></section>
+<div id="app" class="hidden">
+<nav><button onclick="show('orders')">Novo pedido</button><button onclick="show('saved')">Pedidos salvos</button><button onclick="show('calendar')">Entregas</button><button onclick="show('reports')">Relatórios</button><button onclick="show('settings')">Configurações</button></nav>
+
+<section id="orders" class="panel"><div class="bar">Novo pedido</div><div class="content">
+<div class="grid"><div><label>Nome do cliente</label><input id="customer" placeholder="Nome completo"></div><div><label>Data do pedido</label><input id="date" type="date"></div><div><label>Data da entrega</label><input id="delivery" type="date"></div><div><label>Tipo de preço</label><select id="priceType" onchange="renderProducts()"><option value="85">Salgados tradicionais — R$ 85,00</option><option value="70">Salgados congelados — R$ 70,00</option></select></div></div>
+<p class="muted">Informe a quantidade em unidades. O valor é calculado por cento (100 unidades).</p>
+<div id="products" class="grid"></div>
+<div class="actions"><button class="alt" onclick="applyPromo()">Aplicar promoção de sexta</button></div>
+<label>Observações</label><textarea id="notes" rows="2" placeholder="Detalhes do pedido"></textarea>
+<p>Total: <span class="total" id="total">R$ 0,00</span></p>
+<div class="actions"><button onclick="saveOrder()">Salvar pedido</button><button class="alt" onclick="clearOrder()">Limpar</button></div>
+</div></section>
+
+<section id="saved" class="panel hidden"><div class="bar">Pedidos salvos</div><div class="content"><div id="ordersList"></div></div></section>
+<section id="calendar" class="panel hidden"><div class="bar">Calendário de entregas</div><div class="content"><label>Filtrar pela data de entrega</label><input type="date" id="filterDate" onchange="renderSaved()"><div id="calendarList"></div></div></section>
+<section id="reports" class="panel hidden"><div class="bar">Relatórios de produção</div><div class="content" id="reportContent"></div></section>
+<section id="settings" class="panel hidden"><div class="bar">Configurações</div><div class="content">
+<label>Nome da empresa</label><input id="company" value="Fábrica de Mini Salgados e Churros Marcelo Salgados">
+<label>Nome do entregador</label><input id="courier" value="Marcelo Salgados">
+<label>Telefone 1</label><input id="phone1" value="(44) 99802-0129">
+<label>Telefone 2</label><input id="phone2" value="(44) 99759-4628">
+<label>Endereço</label><input id="address" value="Rua Presidente Bernardes, 528 — Vila Vitória">
+<label>Nova senha</label><input id="newPin" type="password" placeholder="Deixe em branco para manter">
+<div class="actions"><button onclick="saveSettings()">Salvar configurações</button></div>
+<p class="muted">Os dados ficam armazenados neste aparelho. Faça cópias de segurança regularmente.</p>
+</div></section>
+<section id="receiptPanel" class="panel hidden"><div class="bar">Recibo do pedido</div><div class="content"><div id="receipt" class="receipt"></div><div class="actions"><button onclick="window.print()">Imprimir / salvar PDF</button><button class="alt" onclick="show('saved')">Voltar</button></div></div></section>
+</div></main><footer>Marcelo Salgados • Salgados XP • Funciona offline neste aparelho</footer>
+<script>
+const names=['Bolinha de queijo','Kibe','Coxinha de carne','Coxinha de frango','Enroladinho de salsicha','Bolinha de pizza (presunto e queijo)','Travesseirinho de carne','Churros'];
+let quantities={}, orders=JSON.parse(localStorage.getItem('sx_orders')||'[]'), pin=localStorage.getItem('sx_pin')||'1234', settings=JSON.parse(localStorage.getItem('sx_settings')||'{}');
+const money=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function login(){if(document.getElementById('pin').value===pin){document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('date').value=today();document.getElementById('delivery').value=today();loadSettings();renderProducts();renderSaved();}else alert('Senha incorreta.');}
+function today(){return new Date().toISOString().slice(0,10)}
+function show(id){['orders','saved','calendar','reports','settings','receiptPanel'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(id==='saved'||id==='calendar')renderSaved();if(id==='reports')renderReports();}
+function renderProducts(){let box=document.getElementById('products');box.innerHTML='';names.forEach((n,i)=>{box.innerHTML+=`<div class="product"><strong>${n}</strong><label>Quantidade</label><input type="number" min="0" max="1000000" step="5" value="${quantities[i]||0}" onchange="setQty(${i},this.value)"></div>`});calc();}
+function setQty(i,v){let n=Math.max(0,Math.min(1000000,Math.floor(Number(v)||0)));quantities[i]=n;calc();}
+function calc(){let total=names.reduce((s,n,i)=>s+(quantities[i]||0),0)*Number(document.getElementById('priceType')?.value||85)/100;document.getElementById('total').textContent=money(total);}
+function applyPromo(){quantities[0]=(quantities[0]||0)+100;quantities[7]=(quantities[7]||0)+15;renderProducts();document.getElementById('notes').value='Promoção de sexta: 100 salgados sortidos + 15 churros de brinde.';}
+function clearOrder(){quantities={};['customer','notes'].forEach(x=>document.getElementById(x).value='');renderProducts();}
+function saveOrder(){let customer=document.getElementById('customer').value.trim();if(!customer)return alert('Informe o nome do cliente.');let items=names.map((name,i)=>({name,qty:quantities[i]||0})).filter(x=>x.qty>0);if(!items.length)return alert('Informe pelo menos um produto.');let price=Number(document.getElementById('priceType').value);let order={id:Date.now(),customer,date:document.getElementById('date').value,delivery:document.getElementById('delivery').value,price,items,total:items.reduce((s,x)=>s+x.qty,0)*price/100,notes:document.getElementById('notes').value};orders.unshift(order);localStorage.setItem('sx_orders',JSON.stringify(orders));alert('Pedido salvo neste aparelho!');openReceipt(order);clearOrder();}
+function renderSaved(){let html=orders.map(o=>`<div class="item"><b>${o.customer}</b><br><span class="muted">Pedido: ${o.date||'-'} • Entrega: ${o.delivery||'-'}</span><br>${money(o.total)}<div class="actions"><button onclick="openReceiptById(${o.id})">Ver recibo</button><button class="danger" onclick="deleteOrder(${o.id})">Excluir</button></div></div>`).join('')||'<p>Nenhum pedido salvo.</p>';document.getElementById('ordersList').innerHTML=html;let d=document.getElementById('filterDate').value;document.getElementById('calendarList').innerHTML=orders.filter(o=>!d||o.delivery===d).map(o=>`<div class="item"><b>${o.delivery||'Sem data'} — ${o.customer}</b><br>${o.items.map(x=>x.qty+' × '+x.name).join(', ')}</div>`).join('')||'<p>Nenhuma entrega encontrada.</p>';}
+function deleteOrder(id){if(confirm('Excluir este pedido?')){orders=orders.filter(o=>o.id!==id);localStorage.setItem('sx_orders',JSON.stringify(orders));renderSaved();}}
+function openReceiptById(id){let o=orders.find(x=>x.id===id);if(o)openReceipt(o);}
+function openReceipt(o){let s=loadSettings();let lines=o.items.map(x=>`${x.qty} x ${x.name}`).join('\n');document.getElementById('receipt').textContent=`${s.company||'Fábrica de Mini Salgados e Churros Marcelo Salgados'}\nRECIBO / PEDIDO\n\nCliente: ${o.customer}\nData: ${o.date||'-'}\nEntrega: ${o.delivery||'-'}\n\nPEDIDO\n${lines}\n\nTotal: ${money(o.total)}\n${o.notes||''}\n\nEntregador: ${s.courier||'Marcelo Salgados'}\n${s.phone1||'(44) 99802-0129'} • ${s.phone2||'(44) 99759-4628'}\n${s.address||'Rua Presidente Bernardes, 528 — Vila Vitória'}`;show('receiptPanel');}
+function renderReports(){let count=orders.length,total=orders.reduce((s,o)=>s+o.total,0),units={};orders.forEach(o=>o.items.forEach(x=>units[x.name]=(units[x.name]||0)+x.qty));document.getElementById('reportContent').innerHTML=`<p><b>Pedidos registrados:</b> ${count}</p><p><b>Total vendido:</b> ${money(total)}</p><h3>Produção por produto</h3>`+Object.entries(units).map(([n,q])=>`<p>${n}: <b>${q}</b></p>`).join('');}
+function loadSettings(){settings=JSON.parse(localStorage.getItem('sx_settings')||'{}');['company','courier','phone1','phone2','address'].forEach(k=>{if(settings[k])document.getElementById(k).value=settings[k];});}
+function saveSettings(){['company','courier','phone1','phone2','address'].forEach(k=>settings[k]=document.getElementById(k).value);localStorage.setItem('sx_settings',JSON.stringify(settings));if(document.getElementById('newPin').value){pin=document.getElementById('newPin').value;localStorage.setItem('sx_pin',pin);document.getElementById('newPin').value='';}alert('Configurações salvas.');}
+</script></body></html>
